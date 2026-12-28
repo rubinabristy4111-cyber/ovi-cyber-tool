@@ -3,6 +3,9 @@ name: Build OVI Android APK
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-22.04
@@ -41,15 +44,15 @@ jobs:
 
           mkdir -p "$SDK_ROOT/tools/bin"
 
-          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" \
-            -type f -name sdkmanager | head -n 1)"
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" \
+            -type f -name sdkmanager -print -quit)
 
           if [ -z "$SDKMANAGER" ]; then
-            echo "SDK Manager not found"
+            echo "ERROR: sdkmanager not found"
             exit 1
           fi
 
-          chmod +x "$SDKMANAGER"
+          echo "Using SDK Manager: $SDKMANAGER"
 
           ln -sf "$SDKMANAGER" \
             "$SDK_ROOT/tools/bin/sdkmanager"
@@ -63,19 +66,30 @@ jobs:
             "platforms;android-35" \
             "build-tools;35.0.0"
 
+          echo "Checking Android Build Tools..."
+
           test -x "$SDK_ROOT/build-tools/35.0.0/aidl"
 
-          echo "Android SDK installation verified"
+          echo "AIDL found successfully"
 
       - name: Install Buildozer
         run: |
           python -m pip install --upgrade pip
           pip install buildozer cython==0.29.36
 
-      - name: Verify SDK
+      - name: Verify Android SDK
         run: |
-          ls -la "$HOME/.buildozer/android/platform/android-sdk/build-tools/35.0.0"
-          test -x "$HOME/.buildozer/android/platform/android-sdk/build-tools/35.0.0/aidl"
+          SDK_ROOT="$HOME/.buildozer/android/platform/android-sdk"
+
+          echo "Checking SDK directory"
+          ls -la "$SDK_ROOT"
+
+          echo "Checking Build Tools"
+          ls -la "$SDK_ROOT/build-tools/35.0.0"
+
+          test -x "$SDK_ROOT/build-tools/35.0.0/aidl"
+
+          echo "SDK verification successful"
 
       - name: Build APK
         run: |
