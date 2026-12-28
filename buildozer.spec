@@ -1,4 +1,3 @@
-
 [app]
 
 title = OVI Cyber Tool
@@ -21,6 +20,7 @@ android.api = 35
 android.minapi = 23
 android.ndk = 25b
 android.accept_sdk_license = True
+
 android.skip_update = True
 
 [buildozer]
