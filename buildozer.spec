@@ -1,4 +1,4 @@
-app]
+[app]
 
 title = OVI Cyber Tool
 package.name = ovicybertool
