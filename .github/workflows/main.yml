@@ -40,9 +40,13 @@ jobs:
         run: |
           set -e
 
-          SDK_ROOT="$ANDROID_HOME"
+          REAL_SDK="$ANDROID_HOME"
+          SDK_ROOT="$HOME/.buildozer/android/platform/android-sdk"
 
-          SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" \
+          mkdir -p "$SDK_ROOT/cmdline-tools"
+          mkdir -p "$SDK_ROOT/tools/bin"
+
+          SDKMANAGER=$(find "$REAL_SDK/cmdline-tools" \
             -type f -name sdkmanager -print -quit)
 
           if [ -z "$SDKMANAGER" ]; then
@@ -50,12 +54,19 @@ jobs:
             exit 1
           fi
 
-          mkdir -p "$SDK_ROOT/tools/bin"
+          CMDLINE_DIR="$(dirname "$(dirname "$SDKMANAGER")")"
+
+          cp -a "$CMDLINE_DIR" \
+            "$SDK_ROOT/cmdline-tools/latest"
+
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
 
           ln -sfn "$SDKMANAGER" \
             "$SDK_ROOT/tools/bin/sdkmanager"
 
           echo "ANDROIDSDK=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
 
           yes | "$SDKMANAGER" \
             --sdk_root="$SDK_ROOT" --licenses || true
@@ -65,13 +76,24 @@ jobs:
             "platforms;android-35" \
             "build-tools;35.0.0"
 
-          test -x "$SDK_ROOT/tools/bin/sdkmanager"
+          echo "Checking AIDL..."
           test -x "$SDK_ROOT/build-tools/35.0.0/aidl"
+
+          echo "Android SDK ready"
 
       - name: Install Buildozer
         run: |
           python -m pip install --upgrade pip
           pip install buildozer cython==0.29.36
+
+      - name: Verify Android SDK
+        run: |
+          SDK_ROOT="$HOME/.buildozer/android/platform/android-sdk"
+
+          test -x "$SDK_ROOT/tools/bin/sdkmanager"
+          test -x "$SDK_ROOT/build-tools/35.0.0/aidl"
+
+          echo "SDK verification successful"
 
       - name: Build APK
         run: |
