@@ -1,14 +1,48 @@
 name: Build OVI Android APK
-- name: Prepare Buildozer SDK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            git zip unzip \
+            autoconf libtool pkg-config \
+            zlib1g-dev libncurses5-dev \
+            libncursesw5-dev cmake \
+            libffi-dev libssl-dev
+
+      - name: Prepare Android SDK
         shell: bash
         run: |
           set -e
-          SDK_ROOT="$HOME/.buildozer/android/platform/android-sdk"
-          REAL_SDK="$ANDROID_HOME"
 
-          mkdir -p "$SDK_ROOT/tools/bin"
+          SDK_ROOT="$ANDROID_HOME"
 
-          SDKMANAGER=$(find "$REAL_SDK/cmdline-tools" \
+          SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" \
             -type f -name sdkmanager -print -quit)
 
           if [ -z "$SDKMANAGER" ]; then
@@ -16,15 +50,15 @@ name: Build OVI Android APK
             exit 1
           fi
 
-          ln -sfn "$SDKMANAGER" "$SDK_ROOT/tools/bin/sdkmanager"
+          mkdir -p "$SDK_ROOT/tools/bin"
 
-          mkdir -p "$SDK_ROOT/cmdline-tools/latest/bin"
           ln -sfn "$SDKMANAGER" \
-            "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+            "$SDK_ROOT/tools/bin/sdkmanager"
 
           echo "ANDROIDSDK=$SDK_ROOT" >> "$GITHUB_ENV"
-          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+
+          yes | "$SDKMANAGER" \
+            --sdk_root="$SDK_ROOT" --licenses || true
 
           "$SDKMANAGER" --sdk_root="$SDK_ROOT" \
             "platform-tools" \
@@ -34,26 +68,10 @@ name: Build OVI Android APK
           test -x "$SDK_ROOT/tools/bin/sdkmanager"
           test -x "$SDK_ROOT/build-tools/35.0.0/aidl"
 
-          echo "SDK setup successful"
-
       - name: Install Buildozer
         run: |
           python -m pip install --upgrade pip
           pip install buildozer cython==0.29.36
-
-      - name: Verify Android SDK
-        run: |
-          SDK_ROOT="$HOME/.buildozer/android/platform/android-sdk"
-
-          echo "Checking SDK directory"
-          ls -la "$SDK_ROOT"
-
-          echo "Checking Build Tools"
-          ls -la "$SDK_ROOT/build-tools/35.0.0"
-
-          test -x "$SDK_ROOT/build-tools/35.0.0/aidl"
-
-          echo "SDK verification successful"
 
       - name: Build APK
         run: |
