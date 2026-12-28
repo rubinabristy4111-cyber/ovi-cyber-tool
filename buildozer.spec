@@ -1,4 +1,4 @@
-[app]
+app]
 
 title = OVI Cyber Tool
 package.name = ovicybertool
@@ -26,4 +26,4 @@ android.skip_update = True
 [buildozer]
 
 log_level = 2
-warn_on_root = 1
+warn_on_root
