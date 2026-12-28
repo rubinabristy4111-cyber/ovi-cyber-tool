@@ -1,3 +1,4 @@
+
 name: Build OVI Android APK
 
 on:
@@ -34,8 +35,11 @@ jobs:
 
       - name: Install Android SDK
         run: |
-          yes | sdkmanager --licenses || true
-          sdkmanager "platform-tools" \
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$SDKMANAGER"
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          yes | "$SDKMANAGER" --licenses || true
+          "$SDKMANAGER" "platform-tools" \
             "platforms;android-35" \
             "build-tools;35.0.0"
 
@@ -47,10 +51,6 @@ jobs:
       - name: Configure Buildozer
         run: |
           sed -i 's/^android.api = .*/android.api = 35/' buildozer.spec
-          sed -i 's/^android.minapi = .*/android.minapi = 23/' buildozer.spec
-          grep -q '^android.api =' buildozer.spec || echo 'android.api = 35' >> buildozer.spec
-          grep -q '^android.minapi =' buildozer.spec || echo 'android.minapi = 23' >> buildozer.spec
-          echo 'android.accept_sdk_license = True' >> buildozer.spec
 
       - name: Build APK
         run: |
