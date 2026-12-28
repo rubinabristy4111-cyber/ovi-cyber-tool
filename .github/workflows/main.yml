@@ -1,50 +1,13 @@
-name: Build OVI Android APK
-
-on:
-  workflow_dispatch:
-
-permissions:
-  contents: read
-
-jobs:
-  build:
-    runs-on: ubuntu-22.04
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Install system dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            git zip unzip \
-            autoconf libtool pkg-config \
-            zlib1g-dev libncurses5-dev \
-            libncursesw5-dev cmake \
-            libffi-dev libssl-dev
-
-      - name: Prepare Buildozer SDK
+- name: Prepare Buildozer SDK
         shell: bash
         run: |
           set -e
-
           SDK_ROOT="$HOME/.buildozer/android/platform/android-sdk"
+          REAL_SDK="$ANDROID_HOME"
 
           mkdir -p "$SDK_ROOT/tools/bin"
 
-          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" \
+          SDKMANAGER=$(find "$REAL_SDK/cmdline-tools" \
             -type f -name sdkmanager -print -quit)
 
           if [ -z "$SDKMANAGER" ]; then
@@ -52,25 +15,25 @@ jobs:
             exit 1
           fi
 
-          echo "Using SDK Manager: $SDKMANAGER"
+          ln -sfn "$SDKMANAGER" "$SDK_ROOT/tools/bin/sdkmanager"
 
-          ln -sf "$SDKMANAGER" \
-            "$SDK_ROOT/tools/bin/sdkmanager"
+          mkdir -p "$SDK_ROOT/cmdline-tools/latest/bin"
+          ln -sfn "$SDKMANAGER" \
+            "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
 
-          yes | "$SDKMANAGER" \
-            --sdk_root="$SDK_ROOT" --licenses || true
+          echo "ANDROIDSDK=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
 
-          "$SDKMANAGER" \
-            --sdk_root="$SDK_ROOT" \
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" \
             "platform-tools" \
             "platforms;android-35" \
             "build-tools;35.0.0"
 
-          echo "Checking Android Build Tools..."
-
+          test -x "$SDK_ROOT/tools/bin/sdkmanager"
           test -x "$SDK_ROOT/build-tools/35.0.0/aidl"
 
-          echo "AIDL found successfully"
+          echo "SDK setup successful"
 
       - name: Install Buildozer
         run: |
