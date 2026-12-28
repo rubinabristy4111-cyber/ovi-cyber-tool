@@ -1,3 +1,4 @@
+name: Build OVI Android APK
 - name: Prepare Buildozer SDK
         shell: bash
         run: |
