@@ -24,7 +24,7 @@ jobs:
 
       - name: Fix Buildozer SDK Tools
         run: |
-          python -c "import buildozer.targets.android as a, pathlib; p = pathlib.Path(a.__file__); p.write_text(p.read_text().replace('38.0.0rc2', '34.0.0').replace('rc', 'invalid_rc'))"
+          python -c "import buildozer.targets.android as a, pathlib; p = pathlib.Path(a.__file__); p.write_text(p.read_text().replace('38.0.0rc2', '34.0.0').replace('\"rc\"', '\"invalid_rc\"').replace(\"'rc'\", \"'invalid_rc'\"))"
 
       - name: Build APK
         run: |
