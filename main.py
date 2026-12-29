@@ -1,54 +1,45 @@
+from kivy.app import App
+from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.label import Label
+from kivy.uix.button import Button
 
-name: Build OVI Android APK
+class OviCyberApp(App):
+    def build(self):
+        layout = BoxLayout(
+            orientation="vertical",
+            padding=20,
+            spacing=15
+        )
 
-on:
-  workflow_dispatch:
+        layout.add_widget(Label(
+            text="OVI CYBER TOOL PRO",
+            font_size=26
+        ))
 
-jobs:
-  build:
-    runs-on: ubuntu-22.04
+        layout.add_widget(Label(
+            text="Android Security Toolkit",
+            font_size=16
+        ))
 
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+        btn = Button(
+            text="Network Scanner",
+            size_hint=(1, 0.2)
+        )
+        btn.bind(on_press=self.scan)
+        layout.add_widget(btn)
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
+        self.result = Label(
+            text="Welcome to OVI Cyber Tool"
+        )
+        layout.add_widget(self.result)
 
-      - name: Install dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y git zip unzip
-          python -m pip install --upgrade pip
-          pip install buildozer cython
+        return layout
 
-      - name: Ignore Android preview build tools
-        run: |
-          python - <<'PY'
-          import buildozer.targets.android as android
-          from pathlib import Path
+    def scan(self, instance):
+        self.result.text = (
+            "Scanner Demo Ready!\n"
+            "Only test your own network."
+        )
 
-          p = Path(android.__file__)
-          s = p.read_text()
-
-          old = "if not line.strip().startswith('build-tools;'):"
-          new = "if not line.strip().startswith('build-tools;') or 'rc' in line.lower() or 'beta' in line.lower():"
-
-          if old not in s:
-              raise SystemExit("Could not find Buildozer version filter")
-
-          p.write_text(s.replace(old, new, 1))
-          print("Preview build tools filter installed")
-          PY
-
-      - name: Build APK
-        run: |
-          buildozer android debug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: OVI-Android-APK
-          path: bin/*.apk
+if __name__ == "__main__":
+    OviCyberApp().run()
