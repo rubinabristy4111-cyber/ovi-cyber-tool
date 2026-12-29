@@ -17,7 +17,8 @@ source.include_exts = py,png,jpg,kv,atlas,ttf
 version = 0.1
 
 # প্রয়োজনীয় লাইব্রেরি (Python 3.11 সাপোর্টেড)
-requirements = python3==3.11.9,kivy==2.3.0
+requirements = python3==3.11.9,hostpython3==3.11.9,kivy==2.3.0
+
 
 # স্ক্রিন ওরিয়েন্টেশন
 orientation = portrait
