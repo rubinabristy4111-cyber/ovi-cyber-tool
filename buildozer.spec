@@ -1,4 +1,4 @@
-app]
+[app]
 title = OVI Cyber Tool PRO
 package.name = ovicybertool
 package.domain = org.ovi
