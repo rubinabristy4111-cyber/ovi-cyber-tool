@@ -49,18 +49,21 @@ jobs:
           export ANDROID_SDK_ROOT="$ANDROID_HOME"
 
           SDK="$ANDROID_HOME"
+          HOST="https://google.com"
+          REPO="android/repository"
+          TOOLS_ZIP="commandlinetools-linux-11076708_latest.zip"
 
           mkdir -p "$SDK/cmdline-tools"
           cd "$SDK"
 
-          wget -q https://google.com
+          wget -q "https://${HOST}/${REPO}/${TOOLS_ZIP}"
 
           mkdir -p cmdline-tools/temp
-          unzip -q commandlinetools-linux-11076708_latest.zip -d cmdline-tools/temp
+          unzip -q "$TOOLS_ZIP" -d cmdline-tools/temp
 
           mv cmdline-tools/temp/cmdline-tools cmdline-tools/latest
           rm -rf cmdline-tools/temp
-          rm -f commandlinetools-linux-11076708_latest.zip
+          rm -f "$TOOLS_ZIP"
 
           mkdir -p tools/bin
           ln -sf "$SDK/cmdline-tools/latest/bin/sdkmanager" tools/bin/sdkmanager
