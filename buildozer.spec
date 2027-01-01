@@ -9,7 +9,7 @@ source.include_exts = py,png,jpg,kv,atlas,ttf
 
 version = 1.0
 
-requirements = python3,kivy==2.3.0,requests
+requirements = python3,kivy,requests
 
 orientation = portrait
 fullscreen = 0
@@ -19,12 +19,11 @@ android.permissions = INTERNET,ACCESS_NETWORK_STATE
 android.api = 33
 android.minapi = 21
 android.ndk = 25b
+android.build_tools = 33.0.2
+
 android.archs = arm64-v8a,armeabi-v7a
 
-android.sdk_path = /home/runner/.buildozer/android/platform/android-sdk
 android.accept_sdk_license = True
-android.skip_update = True
-
 android.allow_backup = True
 
 [buildozer]
