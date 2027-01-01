@@ -1,3 +1,4 @@
+
 name: Build OVI Android APK
 on:
   push:
@@ -27,26 +28,29 @@ jobs:
             zlib1g-dev libncurses5-dev libncursesw5-dev \
             libtinfo5 cmake libffi-dev libssl-dev automake
       - name: Install Android SDK
-        run: |
+        shell: bash
+        run: 
           set -e
           export ANDROID_HOME="$HOME/.buildozer/android/platform/android-sdk"
           export ANDROID_SDK_ROOT="$ANDROID_HOME"
-
           SDK="$ANDROID_HOME"
           mkdir -p "$SDK/cmdline-tools"
           cd "$SDK"
           wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
           mkdir -p cmdline-tools/temp
           unzip -q commandlinetools-linux-11076708_latest.zip -d cmdline-tools/temp
-
           mv cmdline-tools/temp/cmdline-tools cmdline-tools/latest
           rm -rf cmdline-tools/temp
           rm -f commandlinetools-linux-11076708_latest.zip
-          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" --licenses || true
-          "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" \
+          mkdir -p "$SDK/tools/bin"
+          ln -sf "$SDK/cmdline-tools/latest/bin/sdkmanager" "$SDK/tools/bin/sdkmanager"
+          test -x "$SDK/tools/bin/sdkmanager"
+          yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" --licenses || true
+          "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" \
             "platform-tools" \
             "platforms;android-33" \
             "build-tools;33.0.2"
+          test -x "$SDK/build-tools/33.0.2/aidl"
       - name: Install Buildozer
         run: |
           python -m pip install --upgrade pip
@@ -54,6 +58,9 @@ jobs:
           pip install Cython==0.29.36
           pip install "setuptools<70"
       - name: Build APK
+        env:
+          ANDROID_HOME: /home/runner/.buildozer/android/platform/android-sdk
+          ANDROID_SDK_ROOT: /home/runner/.buildozer/android/platform/android-sdk
         run: |
           export PATH="$JAVA_HOME/bin:$PATH"
           yes | buildozer -v android debug
