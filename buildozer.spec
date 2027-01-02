@@ -1,3 +1,4 @@
+
 [app]
 title = OVI Cyber Tool PRO
 package.name = ovicybertool
@@ -16,7 +17,8 @@ android.archs = arm64-v8a,armeabi-v7a
 android.accept_sdk_license = True
 android.allow_backup = True
 android.skip_update = True
-p4a.branch = master
+p4a.branch = develop
+
 [buildozer]
 log_level = 2
 warn_on_root = 1
